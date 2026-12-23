@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聽覺反應時間測試</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            margin: 50px auto; 
+            background-color: #e6f7ff; 
+            color: #333; 
+            max-width: 600px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+        }
+        h1 { 
+            font-size: 32px; 
+            margin-bottom: 20px; 
+            color: #007bff;
+        }
+        #startButton, #reactionButton { 
+            font-size: 30px; 
+            padding: 25px 50px; 
+            background-color: #28a745; 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            border-radius: 5px; 
+            transition: background-color 0.3s;
+            margin: 10px 0; 
+        }
+        #reactionButton { 
+            background-color: transparent; 
+            border: 2px solid #dc3545; 
+            color: #dc3545; 
+            display: none; 
+        }
+        #startButton:hover { 
+            background-color: #218838; 
+        }
+        #reactionButton:hover { 
+            background-color: rgba(220, 53, 69, 0.1); 
+        }
+        #currentTest, #record { 
+            font-size: 24px; 
+            margin-top: 20px; 
+            text-align: center; 
+        }
+        #result { 
+            margin-top: 20px; 
+            font-size: 24px; 
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>測試你的聽覺反應時間！</h1>
+    <button id="startButton">開始測試</button>
+    <button id="reactionButton">按下這裡！</button>
+    <div id="currentTest"></div>
+    <div id="record"></div>
+    <div id="result"></div>
+
+    <script>
+        let startTime, endTime, results = [], count = 0, soundPlaying = false;
+
+        document.getElementById('startButton').onclick = function() {
+            this.style.display = 'none'; 
+            document.getElementById('reactionButton').style.display = 'inline'; 
+            document.getElementById('result').textContent = ''; 
+            document.getElementById('currentTest').textContent = ''; 
+            document.getElementById('record').textContent = ''; 
+            results = [];
+            count = 0;
+            nextTest();
+        };
+
+        function nextTest() {
+            if (count < 5) {
+                count++;
+                document.getElementById('currentTest').textContent = `第 ${count} 次測試`;
+                setTimeout(playSound, Math.random() * 3000 + 2000);
+            } else {
+                calculateAverage();
+            }
+        }
+
+        function playSound() {
+            const audio = new Audio('https://taira-komori.jpn.org/sound_os2/game01/select07.mp3');
+            audio.play().then(() => {
+                startTime = Date.now();
+                soundPlaying = true; 
+                document.getElementById('reactionButton').style.display = 'inline'; 
+            }).catch(error => {
+                console.error('音頻播放失敗:', error);
+            });
+        }
+
+        document.getElementById('reactionButton').onclick = function() {
+            if (!soundPlaying) {
+                return; 
+            }
+            endTime = Date.now();
+            const reactionTime = endTime - startTime;
+            results.push(reactionTime);
+            document.getElementById('record').innerHTML += `第 ${count} 次反應時間: ${(reactionTime / 1000).toFixed(2)} 秒<br>`;
+            soundPlaying = false; 
+            nextTest();
+        };
+
+        function calculateAverage() {
+            const average = results.reduce((a, b) => a + b, 0) / results.length;
+            const averageSeconds = average / 1000; 
+            document.getElementById('result').textContent = `你的聽覺平均反應時間是 ${averageSeconds.toFixed(2)} 秒。`;
+
+        }
+    </script>
+    <br>
+  
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>反應時間測試</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            margin: 50px auto; 
+            background-color: #e6f7ff; 
+            color: #333; 
+            max-width: 600px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+        }
+        h1 { 
+            font-size: 32px; 
+            margin-bottom: 20px; 
+            color: #007bff;
+        }
+        #startButton, #reactionButton { 
+            font-size: 22px; 
+            padding: 15px 30px; 
+            background-color: #28a745; 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            border-radius: 5px; 
+            transition: background-color 0.3s;
+        }
+        #reactionButton { 
+            background-color: #dc3545; 
+            display: none; 
+            font-size: 26px; 
+            padding: 20px 40px; 
+        }
+        #startButton:hover, #reactionButton:hover { 
+            background-color: #218838; 
+        }
+        #currentTest { 
+            font-size: 24px; 
+            margin-top: 20px; 
+        }
+        #record { 
+            margin-top: 20px; 
+            font-size: 24px; 
+            color: #6c757d;
+            white-space: pre-line; /* 使 <br> 標籤生效 */
+        }
+        #result { 
+            margin-top: 20px; 
+            font-size: 24px; 
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>測試你的視覺反應時間！</h1>
+    <button id="startButton">開始測試</button>
+    <button id="reactionButton">現在！按下這裡！</button>
+    <div id="currentTest"></div>
+    <div id="record"></div> <!-- 顯示每次記錄的區域 -->
+    <div id="result"></div>
+
+    <script>
+        let startTime, endTime, results = [], count = 0;
+
+        document.getElementById('startButton').onclick = function() {
+            this.style.display = 'none';
+            document.getElementById('reactionButton').style.display = 'none';
+            document.getElementById('result').textContent = ''; // 清除舊的結果
+            document.getElementById('currentTest').textContent = ''; // 清除當前測試次數
+            document.getElementById('record').textContent = ''; // 清除記錄
+            results = [];
+            count = 0;
+            nextTest();
+        };
+
+        function nextTest() {
+            if (count < 5) {
+                count++;
+                document.getElementById('currentTest').textContent = `第 ${count} 次測試`;
+                setTimeout(() => {
+                    document.getElementById('reactionButton').style.display = 'inline';
+                    startTime = Date.now();
+                }, Math.random() * 3000 + 2000); // 等待 2 到 5 秒後顯示提示
+            } else {
+                calculateAverage();
+            }
+        }
+
+        document.getElementById('reactionButton').onclick = function() {
+            endTime = Date.now();
+            const reactionTime = endTime - startTime;
+            results.push(reactionTime);
+            document.getElementById('record').textContent += `第 ${count} 次反應時間: ${(reactionTime / 1000).toFixed(2)} 秒\n`;
+            document.getElementById('reactionButton').style.display = 'none';
+            nextTest();
+        };
+
+        function calculateAverage() {
+            const average = results.reduce((a, b) => a + b, 0) / results.length;
+            const averageSeconds = average / 1000; // 將毫秒轉換為秒
+            document.getElementById('result').textContent = `你的視覺平均反應時間是 ${averageSeconds.toFixed(2)} 秒。`;
+            document.getElementById('startButton').style.display = 'inline';
+        }
+    </script>
+
+</body>
+</html>
